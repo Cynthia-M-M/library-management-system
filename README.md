@@ -64,6 +64,13 @@ library-management-system/
 │           ├── users.controller.ts  # GET /users/profile using @Req() (Stretch Goal)
 │           ├── users.service.ts     # User profile and review retrieval
 │           └── users.module.ts      # Module declaration
+├── client/
+│   ├── src/
+│   │   ├── components/           # Search bar, book grid, and book cards
+│   │   ├── pages/                # Catalog and book detail routes
+│   │   ├── App.jsx               # Client-side routes
+│   │   └── main.jsx              # React entry point and router
+│   └── .env.example              # NestJS API URL for the Vite client
 ├── docs/
 │   └── postman_collection.json   # Full Postman Collection testing all Week 2 endpoints
 └── README.md                     # Documentation, schema reflections, and setup guide
@@ -110,6 +117,20 @@ npx prisma db seed
 npm run start:dev
 ```
 The server will start on `http://localhost:3000`.
+
+### 6. Start the React Client
+In another terminal:
+```bash
+cd client
+npm install
+```
+Copy `.env.example` to `.env` in the `client` folder and set `VITE_API_URL` to the NestJS API URL (by default, `http://localhost:3000`), then start Vite:
+```bash
+npm run dev
+```
+Open the local URL printed by Vite. The catalog supports debounced title/author search, genre filtering, and sorting by title or author. The book detail page displays the available catalog fields, including genre, ISBN, copy availability, and reviews.
+
+The API paginates `GET /books` and returns `{ data, meta }`; the client requests up to 100 books and reads the `data` array. The backend does not currently implement sorting, so the client applies the selected sort order to the fetched results.
 
 ---
 
