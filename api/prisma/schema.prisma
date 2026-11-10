@@ -18,6 +18,7 @@ model User {
   password String
   role     Role     @default(PATRON)
   reviews  Review[]
+  bookings Booking[]
 }
 
 model Genre {
@@ -48,4 +49,27 @@ model Review {
   userId  Int
   book    Book    @relation(fields: [bookId], references: [id])
   user    User    @relation(fields: [userId], references: [id])
+}
+
+model Space {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String
+  capacity    Int
+  bookings    Booking[]
+}
+
+model Booking {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  spaceId   Int
+  date      DateTime @db.Date
+  startTime String
+  endTime   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+
+  @@index([spaceId, date])
+  @@index([userId, date])
 }

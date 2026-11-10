@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link, useParams } from 'react-router-dom';
 import api, { getErrorMessage } from '../api.js';
+import { useReadingList } from '../context/useReadingList.js';
 
 function DetailSkeleton() {
   return (
@@ -20,6 +21,7 @@ function DetailSkeleton() {
 
 function BookDetail() {
   const { id } = useParams();
+  const { readingList, dispatch } = useReadingList();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -78,6 +80,7 @@ function BookDetail() {
 
   const genreName = book.genre?.name ?? 'Uncategorized';
   const reviews = Array.isArray(book.reviews) ? book.reviews : [];
+  const isSaved = readingList.some((savedBook) => String(savedBook.id) === String(book.id));
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-16 pt-8 sm:px-8 lg:pt-12">
@@ -127,6 +130,20 @@ function BookDetail() {
               <p className="mt-1 font-semibold text-slate-900">{book.isbn ?? 'Not provided'}</p>
             </div>
           </div>
+
+          <button
+            aria-pressed={isSaved}
+            className="mt-5 rounded-xl border border-emerald-800/20 px-5 py-3 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-700/20"
+            onClick={() =>
+              dispatch({
+                type: isSaved ? 'REMOVE_BOOK' : 'ADD_BOOK',
+                payload: isSaved ? book.id : book,
+              })
+            }
+            type="button"
+          >
+            {isSaved ? 'Remove from reading list' : 'Add to reading list'}
+          </button>
 
           <section className="mt-9 border-t border-slate-200 pt-7">
             <h2 className="text-lg font-semibold text-slate-900">About this book</h2>

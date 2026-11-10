@@ -86,23 +86,31 @@ cd api
 npm install
 ```
 
-### 2. Configure Environment Variables
+### 2. Start PostgreSQL and Configure Environment Variables
 Copy `.env.example` to `.env` inside the `api` folder:
 ```bash
 cp .env.example .env
 ```
-Update `DATABASE_URL` with your PostgreSQL database connection string and configure `JWT_SECRET`:
+For local development, start the included PostgreSQL container from the repository root before starting the API:
+```bash
+docker compose up -d postgres
+```
+The example database URL matches this local container. The credentials in `compose.yaml` are for local development only; replace them and the URL when using a hosted database.
+
+For a hosted database, update `DATABASE_URL` and set `JWT_SECRET` to a securely generated secret:
 ```env
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public"
-JWT_SECRET="library-super-secret-jwt-key"
+JWT_SECRET="replace-with-a-secure-random-secret"
 PORT=3000
 ```
 
 ### 3. Run Prisma Migrations
-Generate the Prisma Client and migrate your database tables (`User`, `Genre`, `Book`, `Review`):
+Apply the committed schema migrations and generate the Prisma Client:
 ```bash
-npx prisma migrate dev --name init
+npx prisma migrate deploy
+npx prisma generate
 ```
+If the database already contains the Week 2 tables but has no Prisma migration history, verify that it matches the initial schema, baseline the initial migration once with `npx prisma migrate resolve --applied 20261030000000_init`, then run `npx prisma migrate deploy` to add booking tables.
 
 ### 4. Seed the Database
 Populate your database with 4 genres, 15 books across those genres, and pre-configured accounts:
@@ -132,9 +140,21 @@ Open the local URL printed by Vite. The catalog supports debounced title/author 
 
 The API paginates `GET /books` and returns `{ data, meta }`; the client requests up to 100 books and reads the `data` array. The backend does not currently implement sorting, so the client applies the selected sort order to the fetched results.
 
+### Week 4: Reading List, Authentication, and Space Booking
+The client includes a reducer-backed reading list that persists guest lists in local storage and merges them into a per-user local list after login. Login and registration use `POST /auth/login` and `POST /auth/register`; the returned access token is stored locally and sent as a bearer token on API requests. The `/booking` page is protected and provides a controlled study-space/date/time form.
+
+The API lists study spaces at `GET /bookings/spaces`, accepts authenticated reservations at `POST /bookings`, and lists the current user's reservations at `GET /bookings/mine`. Reservations reject invalid time ranges and overlapping bookings for the same space. The database migration creates three default study spaces.
+
 ---
 
 ## 🔌 API Endpoints Summary
+
+### Bookings (Week 4)
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/bookings/spaces` | Public | Lists available study spaces |
+| `POST` | `/bookings` | Authenticated | Creates a reservation; rejects overlapping reservations |
+| `GET` | `/bookings/mine` | Authenticated | Lists the current user's reservations |
 
 ### Authentication (`/auth`)
 | Method | Endpoint | Access | Description |
