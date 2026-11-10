@@ -42,8 +42,13 @@
             },
             "url": {
               "raw": "{{baseUrl}}/auth/register",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "register"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
             },
             "description": "Registers a new patron user and returns an accessToken."
           }
@@ -64,8 +69,13 @@
             },
             "url": {
               "raw": "{{baseUrl}}/auth/register",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "register"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
             },
             "description": "Registers a new librarian account with LIBRARIAN role."
           }
@@ -100,8 +110,13 @@
             },
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             },
             "description": "Logs in as seeded librarian and saves token to {{librarianToken}}."
           }
@@ -136,8 +151,13 @@
             },
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             },
             "description": "Logs in as seeded patron and saves token to {{patronToken}}."
           }
@@ -154,8 +174,12 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/genres",
-              "host": ["{{baseUrl}}"],
-              "path": ["genres"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "genres"
+              ]
             },
             "description": "Public route to fetch all genres with book count."
           }
@@ -167,8 +191,13 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/genres/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["genres", "1"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "genres",
+                "1"
+              ]
             },
             "description": "Public route to fetch a single genre and its books."
           }
@@ -199,8 +228,12 @@
             },
             "url": {
               "raw": "{{baseUrl}}/genres",
-              "host": ["{{baseUrl}}"],
-              "path": ["genres"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "genres"
+              ]
             },
             "description": "Creates a new genre. Requires LIBRARIAN token."
           }
@@ -231,8 +264,13 @@
             },
             "url": {
               "raw": "{{baseUrl}}/genres/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["genres", "1"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "genres",
+                "1"
+              ]
             },
             "description": "Updates an existing genre. Requires LIBRARIAN token."
           }
@@ -254,8 +292,13 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/genres/5",
-              "host": ["{{baseUrl}}"],
-              "path": ["genres", "5"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "genres",
+                "5"
+              ]
             },
             "description": "Deletes an existing genre without books. Requires LIBRARIAN token."
           }
@@ -272,8 +315,12 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/books?genreId=1&search=Hobbit&page=1&limit=10",
-              "host": ["{{baseUrl}}"],
-              "path": ["books"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ],
               "query": [
                 {
                   "key": "genreId",
@@ -303,8 +350,13 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/books/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["books", "1"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "1"
+              ]
             },
             "description": "Public route to fetch a single book with genre and reviews."
           }
@@ -335,8 +387,12 @@
             },
             "url": {
               "raw": "{{baseUrl}}/books",
-              "host": ["{{baseUrl}}"],
-              "path": ["books"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
             },
             "description": "Creates a new book. Enforces DTO validation and LIBRARIAN guard."
           }
@@ -367,8 +423,13 @@
             },
             "url": {
               "raw": "{{baseUrl}}/books/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["books", "1"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "1"
+              ]
             },
             "description": "Updates an existing book. Requires LIBRARIAN token."
           }
@@ -390,8 +451,13 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/books/15",
-              "host": ["{{baseUrl}}"],
-              "path": ["books", "15"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "15"
+              ]
             },
             "description": "Deletes a book. Requires LIBRARIAN token."
           }
@@ -418,10 +484,102 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/users/profile",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "profile"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "profile"
+              ]
             },
             "description": "Stretch Goal: Reads req.user using @Req() to fetch current authenticated user profile and reviews."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings (Week 4)",
+      "item": [
+        {
+          "name": "Get Study Spaces",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bookings/spaces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bookings",
+                "spaces"
+              ]
+            },
+            "description": "Lists all available library study spaces, their capacity, and descriptions."
+          }
+        },
+        {
+          "name": "Create Space Booking",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patronToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spaceId\": 1,\n  \"date\": \"2026-11-20\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"12:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bookings"
+              ]
+            },
+            "description": "Creates a study space booking for the authenticated patron. Rejects overlapping reservations and invalid time windows."
+          }
+        },
+        {
+          "name": "Get My Bookings",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patronToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bookings/mine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bookings",
+                "mine"
+              ]
+            },
+            "description": "Retrieves all space reservations created by the authenticated user."
           }
         }
       ]

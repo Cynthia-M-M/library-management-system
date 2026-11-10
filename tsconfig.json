@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "module": "Node16",
+    "module": "commonjs",
     "declaration": true,
     "removeComments": true,
     "emitDecoratorMetadata": true,
@@ -9,10 +9,17 @@
     "target": "ES2021",
     "sourceMap": true,
     "skipLibCheck": true,
-    "moduleResolution": "Node16"
+    "moduleResolution": "node",
+    "baseUrl": "./",
+    "paths": {
+      "@prisma/client": [
+        "node_modules/@prisma/client",
+        "api/node_modules/@prisma/client"
+      ]
+    }
   },
   "include": [
-    "./api/src/**/*",
-    "./api/prisma/**/*"
+    "api/src/**/*",
+    "api/prisma/**/*"
   ]
 }

@@ -18,9 +18,11 @@ build/
 .env.test.local
 .env.production.local
 
-# DO NOT ignore example configuration templates
+# DO NOT ignore example configuration templates and required client env
 !.env.example
 !api/.env.example
+!client/.env.example
+!client/.env
 
 # IDE & Editor
 .vscode/*

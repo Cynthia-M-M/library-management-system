@@ -65,14 +65,17 @@ library-management-system/
 │           ├── users.service.ts     # User profile and review retrieval
 │           └── users.module.ts      # Module declaration
 ├── client/
+│   ├── .env                      # Vite API environment configuration
+│   ├── .env.example              # Vite API template
 │   ├── src/
-│   │   ├── components/           # Search bar, book grid, and book cards
-│   │   ├── pages/                # Catalog and book detail routes
-│   │   ├── App.jsx               # Client-side routes
-│   │   └── main.jsx              # React entry point and router
-│   └── .env.example              # NestJS API URL for the Vite client
+│   │   ├── components/           # Navbar, ProtectedRoute, SearchBar, BookGrid, BookCard
+│   │   ├── context/              # AuthContext, ReadingListContext (reducer + localStorage)
+│   │   ├── pages/                # HomePage, BookDetail, LoginPage, RegisterPage, ReadingListPage, SpaceBookingPage
+│   │   ├── App.jsx               # Client-side routes wrapped in Auth & ReadingList providers
+│   │   └── main.jsx              # React entry point wrapped in BrowserRouter
+│   └── package.json              # Client dependencies and Vite scripts
 ├── docs/
-│   └── postman_collection.json   # Full Postman Collection testing all Week 2 endpoints
+│   └── postman_collection.json   # Full Postman Collection testing all Weeks 1–4 endpoints
 └── README.md                     # Documentation, schema reflections, and setup guide
 ```
 
