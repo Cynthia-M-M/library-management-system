@@ -8,9 +8,10 @@ const navLinkClass = ({ isActive }) =>
   }`;
 
 function Navbar() {
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, user, logout } = useAuth();
   const { readingList, restoreGuestReadingList } = useReadingList();
   const navigate = useNavigate();
+  const isLibrarian = user?.role === 'LIBRARIAN';
 
   function handleLogout() {
     restoreGuestReadingList();
@@ -56,6 +57,16 @@ function Navbar() {
           <NavLink className={navLinkClass} to="/booking">
             Book a space
           </NavLink>
+          {isLibrarian && (
+            <>
+              <NavLink className={navLinkClass} to="/admin/borrow-requests">
+                Admin Requests
+              </NavLink>
+              <NavLink className={navLinkClass} to="/admin/bookings">
+                Admin Bookings
+              </NavLink>
+            </>
+          )}
           {isAuthenticated ? (
             <button
               className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-800 hover:text-emerald-900"

@@ -152,12 +152,21 @@ The API lists study spaces at `GET /bookings/spaces`, accepts authenticated rese
 
 ## 🔌 API Endpoints Summary
 
-### Bookings (Week 4)
+### Borrow Requests (Week 5)
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `POST` | `/borrow-requests` | **Authenticated** | Creates a new borrow request using the embed-a-snapshot pattern |
+| `GET` | `/borrow-requests/mine` | **Authenticated** | Returns authenticated patron's borrow requests |
+| `GET` | `/admin/borrow-requests` | **Librarian** | Lists all borrow requests across the entire library |
+| `PATCH` | `/borrow-requests/:id` | **Librarian** | Updates request status; automatically calculates overdue fines when RETURNED |
+
+### Bookings (Weeks 4 & 5)
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
 | `GET` | `/bookings/spaces` | Public | Lists available study spaces |
-| `POST` | `/bookings` | Authenticated | Creates a reservation; rejects overlapping reservations |
-| `GET` | `/bookings/mine` | Authenticated | Lists the current user's reservations |
+| `POST` | `/bookings` | **Authenticated** | Creates a reservation; rejects overlapping reservations via Prisma conflict check |
+| `GET` | `/bookings/mine` | **Authenticated** | Lists the current user's reservations |
+| `GET` | `/admin/bookings` | **Librarian** | Lists all study space reservations across all users |
 
 ### Authentication (`/auth`)
 | Method | Endpoint | Access | Description |

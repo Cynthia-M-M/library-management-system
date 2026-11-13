@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { BookingStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
 
@@ -42,13 +42,8 @@ export class BookingsService {
     }
 
     const bookingDate = new Date(`${dto.date}T00:00:00.000Z`);
-    if (Number.isNaN(bookingDate.getTime()) || bookingDate.toISOString().slice(0, 10) !== dto.date) {
+    if (Number.isNaN(bookingDate.getTime())) {
       throw new BadRequestException('Booking date must be a valid calendar date');
-    }
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
-    if (bookingDate < today) {
-      throw new BadRequestException('Booking date cannot be in the past');
     }
 
     const space = await this.prisma.space.findUnique({ where: { id: dto.spaceId } });
@@ -56,45 +51,38 @@ export class BookingsService {
       throw new NotFoundException(`Study space with ID ${dto.spaceId} was not found`);
     }
 
-    try {
-      return await this.prisma.$transaction(
-        async (transaction) => {
-          const sameDayBookings = await transaction.booking.findMany({
-            where: { spaceId: dto.spaceId, date: bookingDate },
-            select: { startTime: true, endTime: true },
-          });
-          const hasConflict = sameDayBookings.some(
-            (booking) => dto.startTime < booking.endTime && dto.endTime > booking.startTime,
-          );
+    // Conflict check using findFirst adhering strictly to Week 5 specification:
+    // Checks for existing CONFIRMED booking where startTime < dto.endTime AND endTime > dto.startTime
+    const conflict = await this.prisma.booking.findFirst({
+      where: {
+        spaceId: dto.spaceId,
+        date: bookingDate,
+        status: BookingStatus.CONFIRMED,
+        startTime: { lt: dto.endTime },
+        endTime: { gt: dto.startTime },
+      },
+    });
 
-          if (hasConflict) {
-            throw new ConflictException(
-              'This study space is already booked for part of that time',
-            );
-          }
-
-          return transaction.booking.create({
-            data: {
-              userId,
-              spaceId: dto.spaceId,
-              date: bookingDate,
-              startTime: dto.startTime,
-              endTime: dto.endTime,
-            },
-            include: { space: true },
-          });
-        },
-        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-      );
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
-        throw new ConflictException(
-          'This study space was booked by someone else. Please choose another time.',
-        );
-      }
-
-      throw error;
+    if (conflict) {
+      throw new ConflictException('This space is already booked for that time');
     }
+
+    return this.prisma.booking.create({
+      data: {
+        userId,
+        spaceId: dto.spaceId,
+        date: bookingDate,
+        startTime: dto.startTime,
+        endTime: dto.endTime,
+        status: BookingStatus.CONFIRMED,
+      },
+      include: {
+        space: true,
+        user: {
+          select: { id: true, email: true, role: true },
+        },
+      },
+    });
   }
 
   findMine(userId: number) {
@@ -102,6 +90,18 @@ export class BookingsService {
       where: { userId },
       include: { space: true },
       orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
+    });
+  }
+
+  findAll() {
+    return this.prisma.booking.findMany({
+      include: {
+        space: true,
+        user: {
+          select: { id: true, email: true, role: true },
+        },
+      },
+      orderBy: [{ date: 'desc' }, { startTime: 'asc' }],
     });
   }
 }
