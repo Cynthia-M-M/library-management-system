@@ -4,11 +4,23 @@ import * as bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
-  // Clean up existing data to avoid unique constraint errors during re-seeding
+  // Clean up child tables before parent tables to avoid foreign-key violations on re-seed
+  await prisma.borrowRequest.deleteMany();
+  await prisma.booking.deleteMany();
   await prisma.review.deleteMany();
   await prisma.book.deleteMany();
   await prisma.genre.deleteMany();
+  await prisma.space.deleteMany();
   await prisma.user.deleteMany();
+
+  // Seed default study spaces
+  await prisma.space.createMany({
+    data: [
+      { name: 'Quiet Study Room', description: 'Room A', capacity: 2 },
+      { name: 'Group Study Room', description: 'Room B', capacity: 6 },
+      { name: 'Window Desk', description: 'Reading hall', capacity: 1 },
+    ],
+  });
 
   // Create 4 Genres
   const fantasy = await prisma.genre.create({ data: { name: 'Fantasy', slug: 'fantasy' } });

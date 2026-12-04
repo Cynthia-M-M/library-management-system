@@ -7,6 +7,7 @@ import {
 import { BookingStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { hasTimeOverlap, parseTimeToMinutes } from './time-utils';
 
 const DEFAULT_SPACES = [
   { name: 'Quiet Study Room', description: 'Room A', capacity: 2 },
@@ -37,13 +38,25 @@ export class BookingsService {
   }
 
   async create(userId: number, dto: CreateBookingDto) {
-    if (dto.endTime <= dto.startTime) {
+    const newStartMinutes = parseTimeToMinutes(dto.startTime);
+    const newEndMinutes = parseTimeToMinutes(dto.endTime);
+
+    if (newEndMinutes <= newStartMinutes) {
       throw new BadRequestException('End time must be later than start time');
     }
 
     const bookingDate = new Date(`${dto.date}T00:00:00.000Z`);
-    if (Number.isNaN(bookingDate.getTime())) {
+    if (
+      Number.isNaN(bookingDate.getTime()) ||
+      bookingDate.toISOString().slice(0, 10) !== dto.date
+    ) {
       throw new BadRequestException('Booking date must be a valid calendar date');
+    }
+
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    if (bookingDate < today) {
+      throw new BadRequestException('Booking date cannot be in the past');
     }
 
     const space = await this.prisma.space.findUnique({ where: { id: dto.spaceId } });
@@ -51,17 +64,19 @@ export class BookingsService {
       throw new NotFoundException(`Study space with ID ${dto.spaceId} was not found`);
     }
 
-    // Conflict check using findFirst adhering strictly to Week 5 specification:
-    // Checks for existing CONFIRMED booking where startTime < dto.endTime AND endTime > dto.startTime
-    const conflict = await this.prisma.booking.findFirst({
+    // Fetch only CONFIRMED bookings for the target space and date, then compare numeric minutes
+    const existingBookings = await this.prisma.booking.findMany({
       where: {
         spaceId: dto.spaceId,
         date: bookingDate,
         status: BookingStatus.CONFIRMED,
-        startTime: { lt: dto.endTime },
-        endTime: { gt: dto.startTime },
       },
+      select: { id: true, startTime: true, endTime: true },
     });
+
+    const conflict = existingBookings.find((existing) =>
+      hasTimeOverlap(existing.startTime, existing.endTime, dto.startTime, dto.endTime),
+    );
 
     if (conflict) {
       throw new ConflictException('This space is already booked for that time');

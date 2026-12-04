@@ -1,27 +1,44 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../api.js';
 
 function AdminBookingsPage() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [reloadToken, setReloadToken] = useState(0);
 
-  const fetchBookings = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const res = await api.get('/admin/bookings');
-      setBookings(res.data);
-    } catch (err) {
-      setError(getErrorMessage(err, 'Failed to load bookings. Please ensure you are logged in as a LIBRARIAN.'));
-    } finally {
-      setLoading(false);
-    }
-  };
+  const refresh = useCallback(() => {
+    setReloadToken((token) => token + 1);
+  }, []);
 
   useEffect(() => {
-    fetchBookings();
-  }, []);
+    const controller = new AbortController();
+
+    async function loadBookings() {
+      setLoading(true);
+      setError('');
+      try {
+        const res = await api.get('/admin/bookings', { signal: controller.signal });
+        setBookings(res.data);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(
+            getErrorMessage(
+              err,
+              'Failed to load bookings. Please ensure you are logged in as a LIBRARIAN.',
+            ),
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadBookings();
+    return () => controller.abort();
+  }, [reloadToken]);
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10">
@@ -34,16 +51,17 @@ function AdminBookingsPage() {
           </p>
         </div>
         <button
-          onClick={fetchBookings}
+          onClick={refresh}
           disabled={loading}
-          className="rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 transition"
+          type="button"
+          className="rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 transition disabled:opacity-60"
         >
           {loading ? 'Refreshing…' : 'Refresh'}
         </button>
       </header>
 
       {error && (
-        <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700" role="alert">
           {error}
         </div>
       )}

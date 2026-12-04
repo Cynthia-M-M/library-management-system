@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
 import api, { getErrorMessage } from '../api.js';
 
 function getLocalDate() {
@@ -64,6 +63,11 @@ function SpaceBookingPage() {
     setMessage('');
     setError('');
 
+    if (form.date < getLocalDate()) {
+      setError('Please choose today or a future date.');
+      return;
+    }
+
     if (form.endTime <= form.startTime) {
       setError('The end time must be later than the start time.');
       return;
@@ -81,7 +85,7 @@ function SpaceBookingPage() {
       );
       setForm({ spaceId: '', date: '', startTime: '', endTime: '' });
     } catch (requestError) {
-      if (axios.isAxiosError(requestError) && requestError.response?.status === 401) {
+      if (requestError?.response?.status === 401) {
         setError('Your session has expired. Please log in again to book a space.');
       } else {
         setError(getErrorMessage(requestError, 'Unable to submit your booking. Please try again.'));

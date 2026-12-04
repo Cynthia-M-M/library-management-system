@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
 import { Link, useParams } from 'react-router-dom';
 import api, { getErrorMessage } from '../api.js';
 import { useReadingList } from '../context/useReadingList.js';
@@ -40,7 +39,7 @@ function BookDetail() {
         });
         setBook(response.data);
       } catch (requestError) {
-        if (!axios.isCancel(requestError)) {
+        if (!controller.signal.aborted) {
           setError(getErrorMessage(requestError, 'Unable to load this book.'));
         }
       } finally {

@@ -1,6 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
-import axios from 'axios';
-import api, { getErrorMessage } from '../api.js';
+import { useBooks } from '../hooks/useBooks.js';
 import BookCard from './BookCard.jsx';
 
 function SkeletonCard() {
@@ -21,60 +19,11 @@ function SkeletonCard() {
 }
 
 function BookGrid({ searchQuery, genreId, sortBy }) {
-  const [books, setBooks] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadBooks() {
-      setLoading(true);
-      setError('');
-
-      try {
-        const response = await api.get('/books', {
-          params: {
-            search: searchQuery || undefined,
-            genreId: genreId || undefined,
-            sortBy,
-            page: 1,
-            limit: 100,
-          },
-          signal: controller.signal,
-        });
-        const result = response.data;
-        const fetchedBooks = Array.isArray(result) ? result : result?.data;
-
-        if (!Array.isArray(fetchedBooks)) {
-          throw new Error('The books endpoint returned an unexpected response.');
-        }
-
-        setBooks(fetchedBooks);
-      } catch (requestError) {
-        if (!axios.isCancel(requestError)) {
-          setError(getErrorMessage(requestError, 'Unable to load books. Please try again.'));
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadBooks();
-    return () => controller.abort();
-  }, [genreId, searchQuery, sortBy]);
-
-  const sortedBooks = useMemo(
-    () =>
-      [...books].sort((first, second) =>
-        String(first[sortBy] ?? '').localeCompare(String(second[sortBy] ?? ''), undefined, {
-          sensitivity: 'base',
-        }),
-      ),
-    [books, sortBy],
-  );
+  const { books, loading, error, isEmpty, retry } = useBooks({
+    searchQuery,
+    genreId,
+    sortBy,
+  });
 
   if (loading) {
     return (
@@ -99,11 +48,18 @@ function BookGrid({ searchQuery, genreId, sortBy }) {
         <p className="mt-2 text-sm text-red-700">
           Check that the library API is running at {import.meta.env.VITE_API_URL}.
         </p>
+        <button
+          className="mt-4 rounded-xl bg-red-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800"
+          onClick={retry}
+          type="button"
+        >
+          Try again
+        </button>
       </div>
     );
   }
 
-  if (sortedBooks.length === 0) {
+  if (isEmpty) {
     return (
       <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
         <span aria-hidden="true" className="text-4xl">📚</span>
@@ -117,7 +73,7 @@ function BookGrid({ searchQuery, genreId, sortBy }) {
 
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {sortedBooks.map((book) => (
+      {books.map((book) => (
         <BookCard key={book.id} book={book} />
       ))}
     </div>

@@ -1,8 +1,40 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import api, { getErrorMessage } from '../api.js';
+import { useAuth } from '../context/useAuth.js';
 import { useReadingList } from '../context/useReadingList.js';
 
 function ReadingListPage() {
   const { readingList, dispatch } = useReadingList();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const [requestingId, setRequestingId] = useState(null);
+  const [feedback, setFeedback] = useState({ type: '', text: '' });
+
+  async function handleBorrowRequest(book) {
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: { pathname: '/reading-list' } } });
+      return;
+    }
+
+    setRequestingId(book.id);
+    setFeedback({ type: '', text: '' });
+
+    try {
+      await api.post('/borrow-requests', { bookId: Number(book.id) });
+      setFeedback({
+        type: 'success',
+        text: `Borrow request submitted for "${book.title}". A librarian will review it shortly.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: getErrorMessage(err, `Unable to request "${book.title}".`),
+      });
+    } finally {
+      setRequestingId(null);
+    }
+  }
 
   return (
     <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8 lg:py-14">
@@ -24,6 +56,19 @@ function ReadingListPage() {
           </button>
         )}
       </div>
+
+      {feedback.text && (
+        <p
+          className={`mt-6 rounded-xl border px-4 py-3 text-sm ${
+            feedback.type === 'success'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              : 'border-red-200 bg-red-50 text-red-800'
+          }`}
+          role={feedback.type === 'error' ? 'alert' : 'status'}
+        >
+          {feedback.text}
+        </p>
+      )}
 
       {readingList.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
@@ -53,13 +98,23 @@ function ReadingListPage() {
                   </Link>
                   <p className="mt-1 text-sm text-slate-500">by {book.author}</p>
                 </div>
-                <button
-                  className="rounded-lg px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50"
-                  onClick={() => dispatch({ type: 'REMOVE_BOOK', payload: book.id })}
-                  type="button"
-                >
-                  Remove
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    className="rounded-lg bg-emerald-900 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60"
+                    disabled={requestingId === book.id}
+                    onClick={() => handleBorrowRequest(book)}
+                    type="button"
+                  >
+                    {requestingId === book.id ? 'Requesting…' : 'Request borrow'}
+                  </button>
+                  <button
+                    className="rounded-lg px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50"
+                    onClick={() => dispatch({ type: 'REMOVE_BOOK', payload: book.id })}
+                    type="button"
+                  >
+                    Remove
+                  </button>
+                </div>
               </li>
             ))}
           </ul>

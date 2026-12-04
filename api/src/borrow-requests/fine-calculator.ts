@@ -26,3 +26,4 @@ export function calculateFine(
 
   return Math.max(0, daysLate * ratePerDay);
 }
+

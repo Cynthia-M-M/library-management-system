@@ -24,3 +24,4 @@ describe('calculateFine', () => {
     expect(calculateFine(due, returned5DaysLate, 15)).toBe(75);
   });
 });
+

@@ -1,36 +1,55 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../api.js';
 
 function AdminBorrowRequestsPage() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [actionLoading, setActionLoading] = useState(null);
+  const [reloadToken, setReloadToken] = useState(0);
 
-  const fetchRequests = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const res = await api.get('/admin/borrow-requests');
-      setRequests(res.data);
-    } catch (err) {
-      setError(getErrorMessage(err, 'Failed to load borrow requests. Please ensure you are logged in as a LIBRARIAN.'));
-    } finally {
-      setLoading(false);
-    }
-  };
+  const refresh = useCallback(() => {
+    setReloadToken((token) => token + 1);
+  }, []);
 
   useEffect(() => {
-    fetchRequests();
-  }, []);
+    const controller = new AbortController();
+
+    async function loadRequests() {
+      setLoading(true);
+      setError('');
+      try {
+        const res = await api.get('/admin/borrow-requests', { signal: controller.signal });
+        setRequests(res.data);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(
+            getErrorMessage(
+              err,
+              'Failed to load borrow requests. Please ensure you are logged in as a LIBRARIAN.',
+            ),
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadRequests();
+    return () => controller.abort();
+  }, [reloadToken]);
 
   const updateStatus = async (id, newStatus) => {
     setActionLoading(id);
+    setActionError('');
     try {
       await api.patch(`/borrow-requests/${id}`, { status: newStatus });
-      await fetchRequests();
+      refresh();
     } catch (err) {
-      alert(getErrorMessage(err, 'Failed to update request status.'));
+      setActionError(getErrorMessage(err, 'Failed to update request status.'));
     } finally {
       setActionLoading(null);
     }
@@ -64,17 +83,18 @@ function AdminBorrowRequestsPage() {
           </p>
         </div>
         <button
-          onClick={fetchRequests}
+          onClick={refresh}
           disabled={loading}
-          className="rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 transition"
+          type="button"
+          className="rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 transition disabled:opacity-60"
         >
           {loading ? 'Refreshing…' : 'Refresh'}
         </button>
       </header>
 
-      {error && (
-        <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-          {error}
+      {(error || actionError) && (
+        <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700" role="alert">
+          {error || actionError}
         </div>
       )}
 
@@ -143,6 +163,7 @@ function AdminBorrowRequestsPage() {
                           <button
                             onClick={() => updateStatus(req.id, 'APPROVED')}
                             disabled={actionLoading === req.id}
+                            type="button"
                             className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500 transition disabled:opacity-50"
                           >
                             Approve
@@ -152,6 +173,7 @@ function AdminBorrowRequestsPage() {
                           <button
                             onClick={() => updateStatus(req.id, 'BORROWED')}
                             disabled={actionLoading === req.id}
+                            type="button"
                             className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition disabled:opacity-50"
                           >
                             Issue
@@ -161,6 +183,7 @@ function AdminBorrowRequestsPage() {
                           <button
                             onClick={() => updateStatus(req.id, 'RETURNED')}
                             disabled={actionLoading === req.id}
+                            type="button"
                             className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 transition disabled:opacity-50"
                           >
                             Mark RETURNED

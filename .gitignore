@@ -22,7 +22,6 @@ build/
 !.env.example
 !api/.env.example
 !client/.env.example
-!client/.env
 
 # IDE & Editor
 .vscode/*
